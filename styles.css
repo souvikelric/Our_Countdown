@@ -1,0 +1,1090 @@
+/* ==========================================================================
+   Theme Tokens
+   ========================================================================== */
+:root,
+[data-theme="midnight-gold"] {
+  --bg-top: #040714;
+  --bg-mid: #0a102b;
+  --bg-bottom: #1b1433;
+  --glow-top: rgba(88, 114, 224, 0.24);
+  --glow-horizon: rgba(255, 184, 88, 0.22);
+  --accent: #f6c97a;
+  --accent-strong: #ffdf9a;
+  --accent-soft: rgba(246, 201, 122, 0.2);
+  --accent-secondary: #ff8b6a;
+  --text-main: #f8f5ef;
+  --text-muted: rgba(235, 229, 218, 0.72);
+  --text-dim: rgba(220, 215, 205, 0.48);
+  --surface: rgba(16, 22, 48, 0.56);
+  --surface-strong: rgba(18, 25, 56, 0.78);
+  --border: rgba(255, 232, 186, 0.18);
+  --border-hover: rgba(246, 201, 122, 0.45);
+  --shadow: 0 24px 64px rgba(2, 4, 15, 0.58);
+}
+
+[data-theme="aurora"] {
+  --bg-top: #030b14;
+  --bg-mid: #062133;
+  --bg-bottom: #0d2f3a;
+  --glow-top: rgba(56, 224, 185, 0.22);
+  --glow-horizon: rgba(94, 165, 255, 0.24);
+  --accent: #6ff7d2;
+  --accent-strong: #b4ffea;
+  --accent-soft: rgba(111, 247, 210, 0.2);
+  --accent-secondary: #83a8ff;
+  --text-main: #effaf7;
+  --text-muted: rgba(213, 240, 235, 0.72);
+  --text-dim: rgba(188, 226, 220, 0.5);
+  --surface: rgba(7, 30, 44, 0.56);
+  --surface-strong: rgba(8, 36, 52, 0.8);
+  --border: rgba(132, 245, 218, 0.2);
+  --border-hover: rgba(111, 247, 210, 0.48);
+  --shadow: 0 24px 64px rgba(1, 10, 18, 0.62);
+}
+
+[data-theme="rose-twilight"] {
+  --bg-top: #0c0617;
+  --bg-mid: #1d0e2f;
+  --bg-bottom: #381839;
+  --glow-top: rgba(186, 102, 255, 0.24);
+  --glow-horizon: rgba(255, 133, 162, 0.26);
+  --accent: #ffb0c8;
+  --accent-strong: #ffd4e1;
+  --accent-soft: rgba(255, 176, 200, 0.22);
+  --accent-secondary: #f9d18b;
+  --text-main: #fdf4f7;
+  --text-muted: rgba(242, 220, 229, 0.74);
+  --text-dim: rgba(230, 202, 215, 0.5);
+  --surface: rgba(34, 15, 48, 0.56);
+  --surface-strong: rgba(42, 18, 58, 0.8);
+  --border: rgba(255, 188, 209, 0.2);
+  --border-hover: rgba(255, 176, 200, 0.48);
+  --shadow: 0 24px 64px rgba(10, 3, 20, 0.64);
+}
+
+/* ==========================================================================
+   Base Reset
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  font-family: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--text-main);
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 56%, var(--bg-bottom) 100%);
+  overflow-x: hidden;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.8s ease;
+  user-select: none;
+}
+
+/* ==========================================================================
+   Sky Backdrop & Canvases
+   ========================================================================== */
+.sky-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 56%, var(--bg-bottom) 100%);
+  transition: background 0.8s ease;
+  cursor: crosshair;
+}
+
+.sky-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+  pointer-events: none;
+  transition: background 0.8s ease;
+}
+
+.sky-glow-top {
+  top: -18%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 78vw;
+  height: 50vh;
+  background: radial-gradient(circle, var(--glow-top) 0%, transparent 70%);
+}
+
+.sky-glow-horizon {
+  bottom: -24%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 96vw;
+  height: 54vh;
+  background: radial-gradient(circle, var(--glow-horizon) 0%, transparent 70%);
+}
+
+#stars-canvas,
+#fireworks-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#stars-canvas {
+  pointer-events: none;
+}
+
+#fireworks-canvas {
+  pointer-events: auto;
+}
+
+/* ==========================================================================
+   Top Bar
+   ========================================================================== */
+.top-bar {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 26px 0;
+  pointer-events: none;
+}
+
+.top-bar > * {
+  pointer-events: auto;
+}
+
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--accent-strong);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.78);
+  }
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-strong);
+  transform: translateY(-1px);
+}
+
+.icon-btn:active {
+  transform: translateY(0);
+}
+
+.icon-btn:focus-visible,
+.primary-btn:focus-visible,
+.secondary-btn:focus-visible,
+.ghost-btn:focus-visible,
+.modal-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Sound button icon switching */
+#sound-btn .icon-sound {
+  display: none;
+}
+
+#sound-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+#sound-btn[aria-pressed="true"] .icon-muted {
+  display: none;
+}
+
+#sound-btn[aria-pressed="true"] .icon-sound {
+  display: block;
+}
+
+/* ==========================================================================
+   Main Stage & Hero Typography
+   ========================================================================== */
+.stage {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  pointer-events: none;
+}
+
+.hero {
+  width: min(100%, 920px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.hero button,
+.hero .time-card,
+.hero .spotlight-ring,
+.hero .progress-section,
+.hero .quote-card,
+.hero .new-life-pill {
+  pointer-events: auto;
+}
+
+.eyebrow {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--accent-strong);
+  opacity: 0.92;
+  margin-bottom: 6px;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+}
+
+.title {
+  font-size: clamp(2.6rem, 6.8vw, 5.2rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, #ffffff 0%, var(--accent-strong) 55%, var(--accent-secondary) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 32px rgba(0, 0, 0, 0.45));
+}
+
+.subtitle {
+  max-width: 540px;
+  font-size: clamp(0.96rem, 1.8vw, 1.12rem);
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin-bottom: 34px;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65);
+}
+
+/* ==========================================================================
+   Countdown Grid & Animated Digit Roll
+   ========================================================================== */
+.countdown-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.countdown-wrapper[hidden] {
+  display: none;
+}
+
+.countdown-grid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.6vw, 16px);
+  width: 100%;
+}
+
+.time-card {
+  position: relative;
+  width: clamp(74px, 18vw, 162px);
+  padding: clamp(16px, 2.8vw, 28px) clamp(8px, 1.6vw, 16px) clamp(14px, 2.2vw, 22px);
+  border-radius: clamp(16px, 2.4vw, 24px);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.09) 0%, var(--surface) 48%, rgba(5, 8, 22, 0.65) 100%);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+}
+
+.time-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-hover);
+}
+
+.time-card.is-days {
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow), 0 0 38px var(--accent-soft), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.card-glow {
+  position: absolute;
+  inset: -40% -20% auto;
+  height: 70%;
+  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 72%);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+/* Subtle midline like a luxury split-flap clock */
+.time-card::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  pointer-events: none;
+}
+
+.digit-window {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(2.6rem, 7vw, 4.9rem);
+  overflow: hidden;
+}
+
+.digit {
+  display: inline-block;
+  font-size: clamp(2.2rem, 6.2vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.38);
+}
+
+.time-card.is-days .digit {
+  color: var(--accent-strong);
+}
+
+.digit.tick {
+  animation: digitFlip 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes digitFlip {
+  0% {
+    opacity: 0.25;
+    transform: translateY(-28%) scale(0.94);
+    filter: blur(2px);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(4%) scale(1.02);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.unit {
+  display: block;
+  margin-top: clamp(6px, 1.2vw, 12px);
+  font-size: clamp(0.68rem, 1.2vw, 0.82rem);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--text-muted);
+}
+
+.separator {
+  font-size: clamp(1.4rem, 3.6vw, 2.8rem);
+  font-weight: 300;
+  color: var(--accent);
+  opacity: 0.6;
+  transform: translateY(-10px);
+  animation: softBlink 2s ease-in-out infinite;
+}
+
+@keyframes softBlink {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 0.25; }
+}
+
+/* ==========================================================================
+   Days Spotlight Mode (Ring View)
+   ========================================================================== */
+.days-spotlight {
+  display: none;
+  justify-content: center;
+  align-items: center;
+}
+
+body.mode-days .days-spotlight {
+  display: flex;
+}
+
+body.mode-days .countdown-grid {
+  display: none;
+}
+
+.spotlight-ring {
+  position: relative;
+  width: clamp(220px, 42vw, 280px);
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--shadow), 0 0 60px var(--accent-soft);
+}
+
+.progress-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 6;
+}
+
+.ring-fill {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 615.75;
+  stroke-dashoffset: 615.75;
+  transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 0 10px var(--accent));
+}
+
+.spotlight-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.spotlight-number {
+  font-size: clamp(3.8rem, 11vw, 5.8rem);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-strong);
+  text-shadow: 0 6px 26px var(--accent-soft);
+}
+
+.spotlight-unit {
+  font-size: 0.9rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Annual Progress Bar
+   ========================================================================== */
+.progress-section {
+  width: min(100%, 660px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  letter-spacing: 0.03em;
+}
+
+.progress-percent {
+  color: var(--accent-strong);
+  font-weight: 500;
+}
+
+.infinity-symbol {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.45rem;
+  line-height: 0.7;
+  color: var(--accent-strong);
+  vertical-align: middle;
+  text-shadow: 0 0 12px var(--accent-soft);
+}
+
+.progress-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: visible;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.progress-fill {
+  position: relative;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-secondary) 0%, var(--accent) 65%, var(--accent-strong) 100%);
+  box-shadow: 0 0 18px var(--accent-soft);
+  transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.progress-spark {
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 12px 3px var(--accent), 0 0 24px 6px var(--accent-soft);
+}
+
+/* ==========================================================================
+   Celebration View (Day 0 / Preview)
+   ========================================================================== */
+.celebration-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 34px;
+  border-radius: 26px;
+  background: var(--surface);
+  border: 1px solid var(--border-hover);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: var(--shadow), 0 0 70px var(--accent-soft);
+  animation: fadeRise 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.celebration-view[hidden] {
+  display: none;
+}
+
+.celebration-badge {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-hover);
+  color: var(--accent-strong);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.celebration-message {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(2.2rem, 5.4vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--accent-strong);
+  text-shadow: 0 0 28px var(--accent-soft);
+}
+
+.celebration-sub {
+  font-size: 1rem;
+  color: var(--text-muted);
+  max-width: 420px;
+}
+
+.celebration-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* ==========================================================================
+   Day 1+ Married Life Pill
+   ========================================================================== */
+.new-life-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-hover);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--accent-strong);
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 28px var(--accent-soft);
+  animation: fadeRise 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.new-life-heart {
+  color: var(--accent-secondary);
+  font-size: 0.95rem;
+  animation: heartbeat 2.2s ease-in-out infinite;
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.2); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.16); }
+  56% { transform: scale(1); }
+}
+
+/* ==========================================================================
+   Daily Love, Marriage & Soulmate Quote Card
+   ========================================================================== */
+.quote-card {
+  width: min(100%, 660px);
+  margin-top: 26px;
+  padding: 18px 22px 16px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 14px 40px rgba(2, 4, 15, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  text-align: center;
+  transition: border-color 0.3s ease;
+}
+
+.quote-card:hover {
+  border-color: var(--border-hover);
+}
+
+.quote-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.quote-tag {
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  opacity: 0.9;
+}
+
+.quote-text {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.18rem, 2.3vw, 1.48rem);
+  font-weight: 500;
+  line-height: 1.42;
+  color: var(--text-main);
+  letter-spacing: 0.01em;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.quote-footer {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 0.8rem;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.quote-author {
+  color: var(--accent-strong);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.quote-category {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-dim);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.quote-card.is-swapping .quote-text,
+.quote-card.is-swapping .quote-footer {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+@keyframes fadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   Action Buttons
+   ========================================================================== */
+.actions {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.primary-btn,
+.secondary-btn,
+.ghost-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.22s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.primary-btn {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-secondary) 100%);
+  color: #14101d;
+  font-weight: 600;
+  box-shadow: 0 12px 30px var(--accent-soft);
+}
+
+.primary-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 38px rgba(246, 201, 122, 0.34);
+}
+
+.primary-btn:active {
+  transform: translateY(0);
+}
+
+.btn-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.45) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: shimmer 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes shimmer {
+  0%, 65% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+.secondary-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-main);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.secondary-btn:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-strong);
+  transform: translateY(-2px);
+}
+
+.ghost-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.ghost-btn:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ==========================================================================
+   Bottom Bar
+   ========================================================================== */
+.bottom-bar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 0 26px 20px;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  pointer-events: none;
+}
+
+.hint kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  margin: 0 2px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-family: inherit;
+  font-size: 0.72rem;
+  color: var(--text-main);
+}
+
+.milestone-chip {
+  color: var(--accent-strong);
+  opacity: 0.85;
+  letter-spacing: 0.02em;
+}
+
+/* ==========================================================================
+   Customize Modal
+   ========================================================================== */
+.modal {
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-main);
+  max-width: min(92vw, 460px);
+  width: 100%;
+}
+
+.modal::backdrop {
+  background: rgba(4, 6, 16, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.modal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 26px;
+  border-radius: 24px;
+  background: var(--surface-strong);
+  border: 1px solid var(--border-hover);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-header h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--accent-strong);
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-main);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-desc {
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: var(--text-muted);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.field input {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(6, 10, 24, 0.56);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.92rem;
+  transition: border-color 0.2s ease;
+}
+
+.field input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.modal-actions {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.share-status {
+  min-height: 1.1em;
+  text-align: right;
+  font-size: 0.8rem;
+  color: var(--accent-strong);
+}
+
+/* ==========================================================================
+   Responsive Tweaks
+   ========================================================================== */
+@media (max-width: 680px) {
+  .top-bar {
+    padding: 14px 16px 0;
+  }
+
+  .btn-label {
+    display: none;
+  }
+
+  .icon-btn {
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .subtitle {
+    margin-bottom: 24px;
+  }
+
+  .separator {
+    display: none;
+  }
+
+  .countdown-grid {
+    gap: 8px;
+  }
+
+  .progress-meta {
+    font-size: 0.72rem;
+  }
+
+  .bottom-bar {
+    justify-content: center;
+    text-align: center;
+    padding: 0 16px 16px;
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .pulse-dot,
+  .separator,
+  .btn-shimmer,
+  .digit.tick,
+  .new-life-heart {
+    animation: none !important;
+  }
+
+  .progress-fill,
+  .ring-fill,
+  .time-card,
+  .quote-text,
+  .quote-footer {
+    transition: none !important;
+  }
+}
