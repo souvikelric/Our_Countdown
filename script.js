@@ -46,9 +46,45 @@
     title: "Our Wedding Day",
     note: "Two hearts, one promise, and a lifetime of magic ahead.",
     celebration: "Happy Wedding Day!",
-    customDate: "", // Optional YYYY-MM-DD override (defaults to 2027-01-29)
     theme: "midnight-gold",
     viewMode: "full", // "full" | "days"
+  };
+
+  /* ========================================================================
+     Daily Memories (Keyed by local date YYYY-MM-DD)
+     Add future day folders right here using exact folder/file casing!
+     ======================================================================== */
+  const MEMORIES_BY_DATE = {
+    "2026-12-24": {
+      label: "24 Dec",
+      photos: [
+        { src: "images/24-Dec/image-1.jpeg", caption: "24 Dec · Memory 1" },
+        { src: "images/24-Dec/image-2.jpeg", caption: "24 Dec · Memory 2" },
+        {
+          src: "images/24-Dec/image-3.jpeg",
+          caption: "24 Dec - Memory 3",
+        },
+      ],
+    },
+    // Example for adding future days:
+    // "2026-12-25": {
+    //   label: "25 Dec",
+    //   photos: [
+    //     { src: "images/25-Dec/image-1.jpeg", caption: "25 Dec · Memory 1" },
+    //   ],
+    // },
+  };
+
+  /* ========================================================================
+     Memory View Quotes (Array of quotes per day, keyed by YYYY-MM-DD)
+     ======================================================================== */
+  const MEMORY_QUOTES_BY_DATE = {
+    "2026-12-24": ["Your eyes are so beautiful make me forget everything else"],
+    // Add quotes for other days here:
+    // "2026-12-25": [
+    //   "Quote 1 for 25 Dec",
+    //   "Quote 2 for 25 Dec",
+    // ],
   };
 
   /* ========================================================================
@@ -237,7 +273,9 @@
     },
   ];
 
-  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
   const RING_CIRCUMFERENCE = 2 * Math.PI * 98; // r = 98 in SVG
 
   /* ========================================================================
@@ -284,28 +322,28 @@
     quoteAuthor: document.getElementById("quote-author"),
     quoteCategory: document.getElementById("quote-category"),
 
+    memoriesBtn: document.getElementById("memories-btn"),
+    memoriesThumb: document.getElementById("memories-thumb"),
+    memoriesMeta: document.getElementById("memories-meta"),
+    memoriesOverlay: document.getElementById("memories-overlay"),
+    memoriesOverlayTitle: document.getElementById("memories-overlay-title"),
+    memoriesBackBtn: document.getElementById("memories-back-btn"),
+    memoriesStage: document.getElementById("memories-stage"),
+    memoriesQuote: document.getElementById("memories-quote"),
+    photoFan: document.getElementById("photo-fan"),
+
     themeBtn: document.getElementById("theme-btn"),
     themeLabel: document.getElementById("theme-label"),
     soundBtn: document.getElementById("sound-btn"),
     viewToggleBtn: document.getElementById("view-toggle-btn"),
     viewLabel: document.getElementById("view-label"),
-    customizeBtn: document.getElementById("customize-btn"),
     finaleBtn: document.getElementById("finale-btn"),
     previewBtn: document.getElementById("preview-btn"),
     previewDay1Btn: document.getElementById("preview-day1-btn"),
-    previewDay1FromCelebrationBtn: document.getElementById("preview-day1-from-celebration-btn"),
+    previewDay1FromCelebrationBtn: document.getElementById(
+      "preview-day1-from-celebration-btn",
+    ),
     backBtn: document.getElementById("back-to-countdown-btn"),
-
-    modal: document.getElementById("customize-modal"),
-    form: document.getElementById("customize-form"),
-    modalCloseBtn: document.getElementById("modal-close-btn"),
-    inputTitle: document.getElementById("input-title"),
-    inputNote: document.getElementById("input-note"),
-    inputCelebration: document.getElementById("input-celebration"),
-    inputDate: document.getElementById("input-date"),
-    resetBtn: document.getElementById("reset-btn"),
-    shareLinkBtn: document.getElementById("share-link-btn"),
-    shareStatus: document.getElementById("share-status"),
 
     starsCanvas: document.getElementById("stars-canvas"),
     fireworksCanvas: document.getElementById("fireworks-canvas"),
@@ -319,6 +357,10 @@
   let lastDisplay = { days: null, hours: null, minutes: null, seconds: null };
   let autoDayCelebrationActive = false;
   let lastQuoteKey = "";
+  let lastMemoriesKey = "";
+  let activeMemorySet = null;
+  let activeMemoryQuotes = [];
+  let activePhotoIndex = null; // null = fanned evenly; number = brought forward
 
   function loadSettings() {
     let saved = {};
@@ -328,17 +370,22 @@
       saved = {};
     }
 
-    const merged = { ...DEFAULT_SETTINGS, ...saved };
+    const merged = {
+      ...DEFAULT_SETTINGS,
+      theme: THEMES.some((t) => t.id === saved.theme)
+        ? saved.theme
+        : DEFAULT_SETTINGS.theme,
+      viewMode:
+        saved.viewMode === "days" || saved.viewMode === "full"
+          ? saved.viewMode
+          : DEFAULT_SETTINGS.viewMode,
+    };
 
-    // URL query parameters override local settings for easy sharing
     const params = new URLSearchParams(window.location.search);
-    if (params.get("title")) merged.title = params.get("title").slice(0, 48);
-    if (params.get("note")) merged.note = params.get("note").slice(0, 90);
-    if (params.get("celebration")) merged.celebration = params.get("celebration").slice(0, 60);
-    if (params.get("date") && /^\d{4}-\d{2}-\d{2}$/.test(params.get("date"))) {
-      merged.customDate = params.get("date");
-    }
-    if (params.get("theme") && THEMES.some((t) => t.id === params.get("theme"))) {
+    if (
+      params.get("theme") &&
+      THEMES.some((t) => t.id === params.get("theme"))
+    ) {
       merged.theme = params.get("theme");
     }
     if (params.get("view") === "days" || params.get("view") === "full") {
@@ -370,7 +417,10 @@
     el.viewLabel.textContent = settings.viewMode === "days" ? "Days" : "Full";
     const spotlight = document.getElementById("days-spotlight");
     if (spotlight) {
-      spotlight.setAttribute("aria-hidden", String(settings.viewMode !== "days"));
+      spotlight.setAttribute(
+        "aria-hidden",
+        String(settings.viewMode !== "days"),
+      );
     }
 
     el.title.textContent = settings.title;
@@ -417,21 +467,38 @@
      - Jan 30, 2027 onward: Day 1, Day 2, ... of our new lives
      ======================================================================== */
   function getWeddingTargetDate() {
-    const dateStr = settings.customDate || DEFAULT_WEDDING_DATE;
-    const [y, m, d] = dateStr.split("-").map(Number);
+    const [y, m, d] = DEFAULT_WEDDING_DATE.split("-").map(Number);
     return new Date(y, m - 1, d, 0, 0, 0, 0);
   }
 
   function getDateState(now = new Date()) {
     const target = getWeddingTargetDate();
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-    const dayDiff = Math.round((startOfToday.getTime() - target.getTime()) / 86400000);
+    const startOfToday = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate(),
+      0,
+      0,
+      0,
+      0,
+    );
+    const dayDiff = Math.round(
+      (startOfToday.getTime() - target.getTime()) / 86400000,
+    );
 
     if (dayDiff === 0) {
       return {
         phase: "wedding",
         target,
-        start: new Date(target.getFullYear() - 1, target.getMonth(), target.getDate(), 0, 0, 0, 0),
+        start: new Date(
+          target.getFullYear() - 1,
+          target.getMonth(),
+          target.getDate(),
+          0,
+          0,
+          0,
+          0,
+        ),
         dayNumber: 0,
         dayDiff,
       };
@@ -448,7 +515,15 @@
     }
 
     // Countdown to the wedding day
-    const start = new Date(target.getFullYear() - 1, target.getMonth(), target.getDate(), 0, 0, 0, 0);
+    const start = new Date(
+      target.getFullYear() - 1,
+      target.getMonth(),
+      target.getDate(),
+      0,
+      0,
+      0,
+      0,
+    );
     return {
       phase: "countdown",
       target,
@@ -493,7 +568,8 @@
   }
 
   function getMilestoneText(phase, daysValue) {
-    if (phase === "wedding") return "Happy Wedding Day — today is the beginning of forever!";
+    if (phase === "wedding")
+      return "Happy Wedding Day — today is the beginning of forever!";
     if (phase === "married") {
       return daysValue === 1
         ? "Day 1 of our new lives — welcome to forever"
@@ -527,7 +603,8 @@
       if (el.previewBtn) el.previewBtn.hidden = true;
       if (el.previewDay1Btn) el.previewDay1Btn.hidden = true;
       el.backBtn.hidden = false;
-      el.backBtn.textContent = realPhase === "married" ? "Back to Today" : "Return to Countdown";
+      el.backBtn.textContent =
+        realPhase === "married" ? "Back to Today" : "Return to Countdown";
       el.previewDay1FromCelebrationBtn.hidden = realPhase === "married";
     } else {
       // previewMode === "day1"
@@ -537,7 +614,10 @@
       }
       if (el.previewDay1Btn) {
         el.previewDay1Btn.hidden = false;
-        el.previewDay1Btn.textContent = realPhase === "wedding" ? "Back to Wedding Day" : "Return to Countdown";
+        el.previewDay1Btn.textContent =
+          realPhase === "wedding"
+            ? "Back to Wedding Day"
+            : "Return to Countdown";
       }
       el.backBtn.hidden = true;
       el.previewDay1FromCelebrationBtn.hidden = true;
@@ -557,9 +637,10 @@
       effectivePhase === "wedding"
         ? 0
         : previewMode === "day1"
-        ? 1
-        : state.dayDiff;
+          ? 1
+          : state.dayDiff;
     renderQuoteForDayDiff(quoteDayDiff, true);
+    syncMemoriesForToday(now);
 
     el.targetDateLabel.textContent =
       effectivePhase === "married" || effectivePhase === "day1"
@@ -583,7 +664,8 @@
       el.title.textContent = settings.title;
       el.note.textContent = "Every dream led us to this moment.";
       el.celebrationTitle.textContent = settings.celebration;
-      el.celebrationSub.textContent = "Today, two hearts become one and our forever begins.";
+      el.celebrationSub.textContent =
+        "Today, two hearts become one and our forever begins.";
       el.milestoneChip.textContent = getMilestoneText("wedding", 0);
       return;
     }
@@ -591,20 +673,40 @@
     if (effectivePhase === "married" || effectivePhase === "day1") {
       const isSimulatedDay1 = previewMode === "day1";
       const marriedDay = isSimulatedDay1 ? 1 : state.dayNumber;
-      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-      const elapsedTodaySec = Math.floor((now.getTime() - startOfToday.getTime()) / 1000);
+      const startOfToday = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate(),
+        0,
+        0,
+        0,
+        0,
+      );
+      const elapsedTodaySec = Math.floor(
+        (now.getTime() - startOfToday.getTime()) / 1000,
+      );
       const hours = Math.floor(elapsedTodaySec / 3600);
       const minutes = Math.floor((elapsedTodaySec % 3600) / 60);
       const seconds = elapsedTodaySec % 60;
 
       el.eyebrow.textContent = `Married since ${formatFullDate(state.target)}`;
-      el.title.textContent = isSimulatedDay1 ? "Day 1 of Our New Lives" : "Our New Life Together";
-      el.note.textContent = "Every sunrise together is a brand-new chapter of forever.";
+      el.title.textContent = isSimulatedDay1
+        ? "Day 1 of Our New Lives"
+        : "Our New Life Together";
+      el.note.textContent =
+        "Every sunrise together is a brand-new chapter of forever.";
       el.newLifePill.hidden = false;
       el.newLifeText.textContent = `Day ${marriedDay} of our new lives`;
-      el.countdownGrid.setAttribute("aria-label", "Days together since our Wedding Day");
+      el.countdownGrid.setAttribute(
+        "aria-label",
+        "Days together since our Wedding Day",
+      );
 
-      updateDigit(el.days, marriedDay >= 100 ? String(marriedDay) : pad(marriedDay), "days");
+      updateDigit(
+        el.days,
+        marriedDay >= 100 ? String(marriedDay) : pad(marriedDay),
+        "days",
+      );
       updateDigit(el.hours, pad(hours), "hours");
       updateDigit(el.minutes, pad(minutes), "minutes");
       updateDigit(el.seconds, pad(seconds), "seconds");
@@ -615,16 +717,20 @@
       el.secondsUnit.textContent = seconds === 1 ? "Second" : "Seconds";
 
       el.spotlightDays.textContent = String(marriedDay);
-      el.spotlightDaysLabel.textContent = marriedDay === 1 ? "day of our new lives" : "days together";
+      el.spotlightDaysLabel.textContent =
+        marriedDay === 1 ? "day of our new lives" : "days together";
 
       // Infinite chapter: Jan 29, 2027 -> ∞
       el.progressStartLabel.textContent = formatShortDate(state.target);
-      el.progressEndLabel.innerHTML = '<span class="infinity-symbol" aria-label="forever">&infin;</span>';
+      el.progressEndLabel.innerHTML =
+        '<span class="infinity-symbol" aria-label="forever">&infin;</span>';
       el.progressFill.style.width = "100%";
       el.progressBar.setAttribute("aria-valuenow", "100");
       el.progressBar.setAttribute("aria-valuetext", "Forever");
       el.progressPercent.textContent =
-        marriedDay === 1 ? "Forever begins today" : `Day ${marriedDay} of forever`;
+        marriedDay === 1
+          ? "Forever begins today"
+          : `Day ${marriedDay} of forever`;
 
       el.ringFill.style.strokeDashoffset = "0";
       el.milestoneChip.textContent = getMilestoneText("married", marriedDay);
@@ -636,7 +742,10 @@
     el.title.textContent = settings.title;
     el.note.textContent = settings.note;
     el.newLifePill.hidden = true;
-    el.countdownGrid.setAttribute("aria-label", "Time remaining until our Wedding Day");
+    el.countdownGrid.setAttribute(
+      "aria-label",
+      "Time remaining until our Wedding Day",
+    );
 
     const diffMs = Math.max(0, state.target.getTime() - now.getTime());
     const totalSeconds = Math.floor(diffMs / 1000);
@@ -660,8 +769,14 @@
     el.spotlightDaysLabel.textContent = days === 1 ? "day to go" : "days to go";
 
     // Progress between one year before and wedding day
-    const totalSpan = Math.max(1, state.target.getTime() - state.start.getTime());
-    const elapsed = Math.min(totalSpan, Math.max(0, now.getTime() - state.start.getTime()));
+    const totalSpan = Math.max(
+      1,
+      state.target.getTime() - state.start.getTime(),
+    );
+    const elapsed = Math.min(
+      totalSpan,
+      Math.max(0, now.getTime() - state.start.getTime()),
+    );
     const pct = (elapsed / totalSpan) * 100;
     const roundedPct = pct.toFixed(pct > 99 ? 1 : 0);
 
@@ -676,6 +791,174 @@
     el.ringFill.style.strokeDashoffset = String(offset);
 
     el.milestoneChip.textContent = getMilestoneText("countdown", days);
+  }
+
+  /* ========================================================================
+     Daily Memories (Teaser Card + Blurred Fanned Photograph Overlay)
+     ======================================================================== */
+  function getLocalDateKey(date = new Date()) {
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  }
+
+  function syncMemoriesForToday(now = new Date()) {
+    const key = getLocalDateKey(now);
+    if (key === lastMemoriesKey) return;
+    lastMemoriesKey = key;
+
+    const entry = MEMORIES_BY_DATE[key];
+    if (!entry || !entry.photos || entry.photos.length === 0) {
+      activeMemorySet = null;
+      activeMemoryQuotes = [];
+      el.memoriesBtn.hidden = true;
+      return;
+    }
+
+    activeMemorySet = entry;
+    activeMemoryQuotes = Array.isArray(MEMORY_QUOTES_BY_DATE[key])
+      ? MEMORY_QUOTES_BY_DATE[key]
+      : [];
+    el.memoriesThumb.src = entry.photos[0].src;
+    el.memoriesThumb.alt = `${entry.label} memory preview`;
+    const countLabel =
+      entry.photos.length === 1 ? "1 photo" : `${entry.photos.length} photos`;
+    el.memoriesMeta.textContent = `${entry.label} · ${countLabel}`;
+    el.memoriesOverlayTitle.textContent = entry.label;
+    el.memoriesBtn.hidden = false;
+  }
+
+  function updateMemoryQuote() {
+    if (!activeMemoryQuotes.length) {
+      el.memoriesQuote.hidden = true;
+      el.memoriesQuote.textContent = "";
+      return;
+    }
+    const idx =
+      activePhotoIndex === null
+        ? 0
+        : activePhotoIndex % activeMemoryQuotes.length;
+    el.memoriesQuote.textContent = `“${activeMemoryQuotes[idx]}”`;
+    el.memoriesQuote.hidden = false;
+  }
+
+  function layoutFannedPhotos() {
+    const cards = Array.from(el.photoFan.querySelectorAll(".polaroid-frame"));
+    const count = cards.length;
+    if (count === 0) return;
+
+    const isMobile = window.innerWidth <= 680;
+    const mid = (count - 1) / 2;
+
+    cards.forEach((card, i) => {
+      const isActive = activePhotoIndex === i;
+      card.classList.toggle("is-active", isActive);
+      card.setAttribute("aria-pressed", String(isActive));
+
+      let x = 0;
+      let y = 0;
+      let rot = 0;
+      let scale = 1;
+      let z = i + 1;
+
+      if (activePhotoIndex === null) {
+        // Balanced fanned spread so every photograph peeks clearly
+        const rel = i - mid;
+        const spreadX = isMobile
+          ? 54
+          : Math.min(138, 320 / Math.max(1.8, count - 0.3));
+        x = rel * spreadX;
+        y = Math.abs(rel) * (isMobile ? 10 : 18);
+        rot =
+          rel * (count === 2 ? 15 : Math.min(12, 26 / Math.max(2, count - 1)));
+        scale = 0.98;
+        z = i + 1;
+      } else if (isActive) {
+        // Selected photograph glides upright and forward to the front
+        x = 0;
+        y = -6;
+        rot = 0;
+        scale = isMobile ? 1.04 : 1.09;
+        z = 40;
+      } else {
+        // Remaining photographs fan gently behind and off to the side
+        const rel = i - activePhotoIndex;
+        const dir = rel < 0 ? -1 : 1;
+        const step = Math.abs(rel);
+        const shift = isMobile ? 64 : 155;
+        x = dir * (shift + (step - 1) * (isMobile ? 36 : 75));
+        y = 14 + (step - 1) * 10;
+        rot = dir * Math.min(18, 9 + (step - 1) * 4);
+        scale = Math.max(0.78, 0.88 - (step - 1) * 0.05);
+        z = 20 - step;
+      }
+
+      card.style.setProperty("--fan-x", `${x.toFixed(1)}px`);
+      card.style.setProperty("--fan-y", `${y.toFixed(1)}px`);
+      card.style.setProperty("--fan-rot", `${rot.toFixed(1)}deg`);
+      card.style.setProperty("--fan-scale", String(scale));
+      card.style.setProperty("--fan-z", String(z));
+    });
+  }
+
+  function renderMemoryPhotos() {
+    el.photoFan.innerHTML = "";
+    if (!activeMemorySet) return;
+
+    activeMemorySet.photos.forEach((photo, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "polaroid-frame";
+      btn.setAttribute(
+        "aria-label",
+        `Bring photograph ${idx + 1} of ${activeMemorySet.photos.length} forward`,
+      );
+
+      const imgWrap = document.createElement("span");
+      imgWrap.className = "polaroid-img-wrap";
+
+      const img = document.createElement("img");
+      img.src = photo.src;
+      img.alt = photo.caption || `${activeMemorySet.label} memory ${idx + 1}`;
+      img.loading = "eager";
+      imgWrap.appendChild(img);
+
+      const caption = document.createElement("span");
+      caption.className = "polaroid-caption";
+      caption.textContent = photo.caption || activeMemorySet.label;
+
+      btn.appendChild(imgWrap);
+      btn.appendChild(caption);
+
+      btn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        activePhotoIndex = activePhotoIndex === idx ? null : idx;
+        layoutFannedPhotos();
+        updateMemoryQuote();
+      });
+
+      el.photoFan.appendChild(btn);
+    });
+
+    layoutFannedPhotos();
+    updateMemoryQuote();
+  }
+
+  function openMemoriesOverlay() {
+    if (!activeMemorySet) return;
+    activePhotoIndex = null;
+    renderMemoryPhotos();
+    el.memoriesOverlay.hidden = false;
+    document.body.classList.add("memories-open");
+    el.memoriesBackBtn.focus();
+  }
+
+  function closeMemoriesOverlay() {
+    if (el.memoriesOverlay.hidden) return;
+    el.memoriesOverlay.hidden = true;
+    document.body.classList.remove("memories-open");
+    activePhotoIndex = null;
+    el.memoriesQuote.hidden = true;
+    el.memoriesQuote.textContent = "";
+    el.memoriesBtn.focus();
   }
 
   /* ========================================================================
@@ -850,7 +1133,7 @@
         st.x,
         st.y,
         st.x - st.vx * (st.len / 7),
-        st.y - st.vy * (st.len / 7)
+        st.y - st.vy * (st.len / 7),
       );
       grad.addColorStop(0, `rgba(255, 248, 228, ${st.life})`);
       grad.addColorStop(1, "rgba(255, 248, 228, 0)");
@@ -891,7 +1174,7 @@
     const ty = targetY ?? viewH * (0.12 + Math.random() * 0.36);
 
     const dist = Math.hypot(tx - x, ty - y);
-    const speed = options.speed ?? (9.5 + Math.min(dist / 95, 5.5));
+    const speed = options.speed ?? 9.5 + Math.min(dist / 95, 5.5);
     const angle = Math.atan2(ty - y, tx - x);
     const palette = randomFrom(getCurrentTheme().palettes);
 
@@ -904,8 +1187,10 @@
       vy: Math.sin(angle) * speed,
       trail: [],
       palette,
-      burstType: options.burstType ?? randomFrom(["chrysanthemum", "willow", "ring", "double"]),
-      scale: options.scale ?? (0.85 + Math.random() * 0.45),
+      burstType:
+        options.burstType ??
+        randomFrom(["chrysanthemum", "willow", "ring", "double"]),
+      scale: options.scale ?? 0.85 + Math.random() * 0.45,
     });
 
     sound.playLaunch();
@@ -1059,7 +1344,11 @@
   function launchVolley(count = 5) {
     for (let i = 0; i < count; i++) {
       setTimeout(() => {
-        const tx = viewW * (0.14 + (i / Math.max(1, count - 1)) * 0.72 + (Math.random() - 0.5) * 0.08);
+        const tx =
+          viewW *
+          (0.14 +
+            (i / Math.max(1, count - 1)) * 0.72 +
+            (Math.random() - 0.5) * 0.08);
         const ty = viewH * (0.14 + Math.random() * 0.28);
         launchRocket(tx, ty, { scale: 0.95 + Math.random() * 0.35 });
       }, i * 160);
@@ -1204,12 +1493,14 @@
     renderFireworks();
 
     // Auto-launch cadence: lively during celebration, graceful during countdown
-    const celebrating = previewMode === "wedding" || (previewMode === "none" && autoDayCelebrationActive);
+    const celebrating =
+      previewMode === "wedding" ||
+      (previewMode === "none" && autoDayCelebrationActive);
     const interval = prefersReducedMotion
       ? 4200
       : celebrating
-      ? 680 + Math.random() * 520
-      : 1900 + Math.random() * 1400;
+        ? 680 + Math.random() * 520
+        : 1900 + Math.random() * 1400;
 
     if (!document.hidden && time - lastAutoLaunch > interval) {
       lastAutoLaunch = time;
@@ -1226,7 +1517,10 @@
      Interactions & Events
      ======================================================================== */
   function bindEvents() {
-    window.addEventListener("resize", resizeCanvases);
+    window.addEventListener("resize", () => {
+      resizeCanvases();
+      if (!el.memoriesOverlay.hidden) layoutFannedPhotos();
+    });
 
     // Click or tap anywhere in the sky to fire a rocket right there
     el.fireworksCanvas.addEventListener("pointerdown", (event) => {
@@ -1297,10 +1591,47 @@
       updateCountdown();
     });
 
+    // Memories overlay open / close
+    el.memoriesBtn.addEventListener("click", openMemoriesOverlay);
+    el.memoriesBackBtn.addEventListener("click", closeMemoriesOverlay);
+    el.memoriesOverlay.addEventListener("click", (event) => {
+      if (
+        event.target === el.memoriesOverlay ||
+        event.target === el.memoriesStage ||
+        event.target === el.photoFan
+      ) {
+        closeMemoriesOverlay();
+      }
+    });
+
     // Keyboard shortcuts
     window.addEventListener("keydown", (event) => {
+      if (!el.memoriesOverlay.hidden) {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeMemoriesOverlay();
+        } else if (activeMemorySet && activeMemorySet.photos.length > 0) {
+          const total = activeMemorySet.photos.length;
+          if (event.key === "ArrowRight") {
+            event.preventDefault();
+            activePhotoIndex =
+              activePhotoIndex === null ? 0 : (activePhotoIndex + 1) % total;
+            layoutFannedPhotos();
+            updateMemoryQuote();
+          } else if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            activePhotoIndex =
+              activePhotoIndex === null
+                ? total - 1
+                : (activePhotoIndex - 1 + total) % total;
+            layoutFannedPhotos();
+            updateMemoryQuote();
+          }
+        }
+        return;
+      }
+
       if (event.target.matches("input, textarea, select")) return;
-      if (el.modal.open) return;
 
       if (event.code === "Space") {
         event.preventDefault();
@@ -1310,80 +1641,6 @@
       } else if (event.key.toLowerCase() === "m") {
         const on = sound.toggle();
         el.soundBtn.setAttribute("aria-pressed", String(on));
-      }
-    });
-
-    // Customize modal
-    el.customizeBtn.addEventListener("click", () => {
-      el.inputTitle.value = settings.title;
-      el.inputNote.value = settings.note;
-      el.inputCelebration.value = settings.celebration;
-      el.inputDate.value = settings.customDate || "";
-      el.shareStatus.textContent = "";
-      el.modal.showModal();
-    });
-
-    el.modalCloseBtn.addEventListener("click", () => el.modal.close());
-    el.modal.addEventListener("click", (event) => {
-      if (event.target === el.modal) el.modal.close();
-    });
-
-    el.form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      settings.title = el.inputTitle.value.trim() || DEFAULT_SETTINGS.title;
-      settings.note = el.inputNote.value.trim() || DEFAULT_SETTINGS.note;
-      settings.celebration = el.inputCelebration.value.trim() || DEFAULT_SETTINGS.celebration;
-      settings.customDate = el.inputDate.value || "";
-      autoDayCelebrationActive = false;
-      previewMode = "none";
-      lastDisplay = { days: null, hours: null, minutes: null, seconds: null };
-      saveSettings();
-      applySettingsToUI();
-      updateCountdown();
-      el.modal.close();
-      launchVolley(4);
-    });
-
-    el.resetBtn.addEventListener("click", () => {
-      settings = { ...DEFAULT_SETTINGS };
-      autoDayCelebrationActive = false;
-      previewMode = "none";
-      lastDisplay = { days: null, hours: null, minutes: null, seconds: null };
-      saveSettings();
-      if (window.location.search) {
-        window.history.replaceState({}, "", window.location.pathname);
-      }
-      applySettingsToUI();
-      updateCountdown();
-      el.inputTitle.value = settings.title;
-      el.inputNote.value = settings.note;
-      el.inputCelebration.value = settings.celebration;
-      el.inputDate.value = "";
-      el.shareStatus.textContent = "Reset to defaults.";
-    });
-
-    el.shareLinkBtn.addEventListener("click", async () => {
-      const url = new URL(window.location.href);
-      url.search = "";
-      const title = el.inputTitle.value.trim();
-      const note = el.inputNote.value.trim();
-      const celebration = el.inputCelebration.value.trim();
-      const date = el.inputDate.value;
-
-      if (title && title !== DEFAULT_SETTINGS.title) url.searchParams.set("title", title);
-      if (note && note !== DEFAULT_SETTINGS.note) url.searchParams.set("note", note);
-      if (celebration && celebration !== DEFAULT_SETTINGS.celebration) {
-        url.searchParams.set("celebration", celebration);
-      }
-      if (date) url.searchParams.set("date", date);
-      if (settings.theme !== DEFAULT_SETTINGS.theme) url.searchParams.set("theme", settings.theme);
-      if (settings.viewMode !== DEFAULT_SETTINGS.viewMode) url.searchParams.set("view", settings.viewMode);
-
-      try {
-        await navigator.clipboard.writeText(url.toString());
-        el.shareStatus.textContent = "Shareable link copied to clipboard!";
-      } catch {
-        el.shareStatus.textContent = url.toString();
       }
     });
   }

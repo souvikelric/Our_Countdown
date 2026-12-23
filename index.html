@@ -1,227 +1,335 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-theme="midnight-gold">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#070b1e" />
-  <meta name="description" content="Counting down to our Wedding Day on January 29, 2027, and celebrating every day of our new life together." />
-  <title>Our Wedding Day — January 29, 2027</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#070b1e" />
+    <meta
+      name="description"
+      content="Counting down to our Wedding Day on January 29, 2027, and celebrating every day of our new life together."
+    />
+    <title>Our Wedding Day — January 29, 2027</title>
 
-  <!-- Google Fonts: Cormorant Garamond + Outfit -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Outfit:wght@300;400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
+    <!-- Google Fonts: Cormorant Garamond + Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
 
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <!-- Full-viewport sky & fireworks layer -->
-  <div class="sky-backdrop" aria-hidden="true">
-    <div class="sky-glow sky-glow-top"></div>
-    <div class="sky-glow sky-glow-horizon"></div>
-    <canvas id="stars-canvas"></canvas>
-    <canvas id="fireworks-canvas"></canvas>
-  </div>
-
-  <!-- Top floating controls -->
-  <header class="top-bar" role="banner">
-    <div class="brand-pill" id="target-date-pill" title="Target date">
-      <span class="pulse-dot" aria-hidden="true"></span>
-      <span id="target-date-label">January 29, 2027</span>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Full-viewport sky & fireworks layer -->
+    <div class="sky-backdrop" aria-hidden="true">
+      <div class="sky-glow sky-glow-top"></div>
+      <div class="sky-glow sky-glow-horizon"></div>
+      <canvas id="stars-canvas"></canvas>
+      <canvas id="fireworks-canvas"></canvas>
     </div>
 
-    <nav class="toolbar" aria-label="Controls">
-      <button
-        type="button"
-        class="icon-btn"
-        id="theme-btn"
-        title="Switch sky theme"
-        aria-label="Switch sky theme"
-      >
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="4"></circle>
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
-        </svg>
-        <span class="btn-label" id="theme-label">Champagne</span>
-      </button>
-
-      <button
-        type="button"
-        class="icon-btn"
-        id="sound-btn"
-        title="Toggle firework sound (M)"
-        aria-label="Toggle firework sound"
-        aria-pressed="false"
-      >
-        <svg class="icon-muted" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-          <line x1="23" y1="9" x2="17" y2="15"></line>
-          <line x1="17" y1="9" x2="23" y2="15"></line>
-        </svg>
-        <svg class="icon-sound" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-        </svg>
-      </button>
-
-      <button
-        type="button"
-        class="icon-btn"
-        id="view-toggle-btn"
-        title="Switch between full clock and days focus"
-        aria-label="Toggle view mode"
-      >
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9"></circle>
-          <polyline points="12 7 12 12 15.5 14"></polyline>
-        </svg>
-        <span class="btn-label" id="view-label">Full</span>
-      </button>
-
-      <button
-        type="button"
-        class="icon-btn"
-        id="customize-btn"
-        title="Customize title & message"
-        aria-label="Customize title and message"
-      >
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 20h9"></path>
-          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-        </svg>
-      </button>
-    </nav>
-  </header>
-
-  <!-- Main hero content -->
-  <main class="stage" id="stage">
-    <section class="hero" aria-live="polite">
-      <p class="eyebrow" id="eyebrow-text">Counting down every sunrise to</p>
-      <h1 class="title" id="event-title">Our Wedding Day</h1>
-      <p class="subtitle" id="event-note">Two hearts, one promise, and a lifetime of magic ahead.</p>
-
-      <!-- Active countdown / Day 1+ count-up view -->
-      <div class="countdown-wrapper" id="countdown-view">
-        <!-- Banner shown once married (Jan 30, 2027 onward) -->
-        <div class="new-life-pill" id="new-life-pill" hidden>
-          <span class="new-life-heart" aria-hidden="true">&#10084;</span>
-          <span id="new-life-text">Day 1 of our new lives</span>
-        </div>
-
-        <!-- Days-only spotlight (shown when user toggles Days mode) -->
-        <div class="days-spotlight" id="days-spotlight" aria-hidden="true">
-          <div class="spotlight-ring">
-            <svg viewBox="0 0 220 220" class="progress-ring-svg">
-              <circle class="ring-track" cx="110" cy="110" r="98"></circle>
-              <circle class="ring-fill" id="ring-fill" cx="110" cy="110" r="98"></circle>
-            </svg>
-            <div class="spotlight-inner">
-              <span class="spotlight-number" id="spotlight-days">00</span>
-              <span class="spotlight-unit" id="spotlight-days-label">days to go</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Full 4-card countdown / count-up grid -->
-        <div class="countdown-grid" id="countdown-grid" role="timer" aria-label="Time until our Wedding Day">
-          <div class="time-card is-days">
-            <div class="card-glow"></div>
-            <div class="digit-window">
-              <span class="digit" id="days">00</span>
-            </div>
-            <span class="unit" id="days-unit">Days</span>
-          </div>
-
-          <span class="separator" aria-hidden="true">:</span>
-
-          <div class="time-card">
-            <div class="card-glow"></div>
-            <div class="digit-window">
-              <span class="digit" id="hours">00</span>
-            </div>
-            <span class="unit" id="hours-unit">Hours</span>
-          </div>
-
-          <span class="separator" aria-hidden="true">:</span>
-
-          <div class="time-card">
-            <div class="card-glow"></div>
-            <div class="digit-window">
-              <span class="digit" id="minutes">00</span>
-            </div>
-            <span class="unit" id="minutes-unit">Minutes</span>
-          </div>
-
-          <span class="separator" aria-hidden="true">:</span>
-
-          <div class="time-card">
-            <div class="card-glow"></div>
-            <div class="digit-window">
-              <span class="digit" id="seconds">00</span>
-            </div>
-            <span class="unit" id="seconds-unit">Seconds</span>
-          </div>
-        </div>
-
-        <!-- Annual journey progress bar -->
-        <div class="progress-section" id="progress-section">
-          <div class="progress-meta">
-            <span id="progress-start-label">Jan 29, 2026</span>
-            <span class="progress-percent" id="progress-percent">0% of the wait complete</span>
-            <span id="progress-end-label">Jan 29, 2027</span>
-          </div>
-          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
-            <div class="progress-fill" id="progress-fill">
-              <span class="progress-spark" aria-hidden="true"></span>
-            </div>
-          </div>
-        </div>
+    <!-- Top floating controls -->
+    <header class="top-bar" role="banner">
+      <div class="brand-pill" id="target-date-pill" title="Target date">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span id="target-date-label">January 29, 2027</span>
       </div>
 
-      <!-- Celebration view (auto-shown on Jan 29, 2027, or via Preview) -->
-      <div class="celebration-view" id="celebration-view" hidden>
-        <div class="celebration-badge">January 29, 2027</div>
-        <div class="celebration-message" id="celebration-title">Happy Wedding Day!</div>
-        <p class="celebration-sub" id="celebration-sub">
-          Today, two hearts become one and our forever begins.
-        </p>
-        <div class="celebration-actions">
-          <button type="button" class="secondary-btn" id="preview-day1-from-celebration-btn">
-            Preview Day 1 Together
-          </button>
-          <button type="button" class="secondary-btn" id="back-to-countdown-btn">
-            Return to Countdown
-          </button>
-        </div>
-      </div>
-
-      <!-- Daily quote about love, marriage & soulmates (auto-updates each day) -->
-      <figure class="quote-card" id="quote-card" aria-label="Daily quote about love and marriage">
-        <div class="quote-top">
-          <span class="quote-tag" id="quote-tag">Quote of the Day</span>
-        </div>
-        <blockquote class="quote-text" id="quote-text"></blockquote>
-        <figcaption class="quote-footer">
-          <span class="quote-author" id="quote-author"></span>
-          <span class="quote-category" id="quote-category"></span>
-        </figcaption>
-      </figure>
-
-      <!-- Call-to-action buttons -->
-      <div class="actions">
-        <button type="button" class="primary-btn" id="finale-btn">
-          <span class="btn-shimmer" aria-hidden="true"></span>
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+      <nav class="toolbar" aria-label="Controls">
+        <button
+          type="button"
+          class="icon-btn"
+          id="theme-btn"
+          title="Switch sky theme"
+          aria-label="Switch sky theme"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4"></circle>
+            <path
+              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+            ></path>
           </svg>
-          <span>Launch Fireworks</span>
+          <span class="btn-label" id="theme-label">Champagne</span>
         </button>
 
-        <!--
+        <button
+          type="button"
+          class="icon-btn"
+          id="sound-btn"
+          title="Toggle firework sound (M)"
+          aria-label="Toggle firework sound"
+          aria-pressed="false"
+        >
+          <svg
+            class="icon-muted"
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <svg
+            class="icon-sound"
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="view-toggle-btn"
+          title="Switch between full clock and days focus"
+          aria-label="Toggle view mode"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15.5 14"></polyline>
+          </svg>
+          <span class="btn-label" id="view-label">Full</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main hero content -->
+    <main class="stage" id="stage">
+      <section class="hero" aria-live="polite">
+        <p class="eyebrow" id="eyebrow-text">Counting down every sunrise to</p>
+        <h1 class="title" id="event-title">Our Wedding Day</h1>
+        <p class="subtitle" id="event-note">
+          Two hearts, one promise, and a lifetime of magic ahead.
+        </p>
+
+        <!-- Active countdown / Day 1+ count-up view -->
+        <div class="countdown-wrapper" id="countdown-view">
+          <!-- Banner shown once married (Jan 30, 2027 onward) -->
+          <div class="new-life-pill" id="new-life-pill" hidden>
+            <span class="new-life-heart" aria-hidden="true">&#10084;</span>
+            <span id="new-life-text">Day 1 of our new lives</span>
+          </div>
+
+          <!-- Days-only spotlight (shown when user toggles Days mode) -->
+          <div class="days-spotlight" id="days-spotlight" aria-hidden="true">
+            <div class="spotlight-ring">
+              <svg viewBox="0 0 220 220" class="progress-ring-svg">
+                <circle class="ring-track" cx="110" cy="110" r="98"></circle>
+                <circle
+                  class="ring-fill"
+                  id="ring-fill"
+                  cx="110"
+                  cy="110"
+                  r="98"
+                ></circle>
+              </svg>
+              <div class="spotlight-inner">
+                <span class="spotlight-number" id="spotlight-days">00</span>
+                <span class="spotlight-unit" id="spotlight-days-label"
+                  >days to go</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Full 4-card countdown / count-up grid -->
+          <div
+            class="countdown-grid"
+            id="countdown-grid"
+            role="timer"
+            aria-label="Time until our Wedding Day"
+          >
+            <div class="time-card is-days">
+              <div class="card-glow"></div>
+              <div class="digit-window">
+                <span class="digit" id="days">00</span>
+              </div>
+              <span class="unit" id="days-unit">Days</span>
+            </div>
+
+            <span class="separator" aria-hidden="true">:</span>
+
+            <div class="time-card">
+              <div class="card-glow"></div>
+              <div class="digit-window">
+                <span class="digit" id="hours">00</span>
+              </div>
+              <span class="unit" id="hours-unit">Hours</span>
+            </div>
+
+            <span class="separator" aria-hidden="true">:</span>
+
+            <div class="time-card">
+              <div class="card-glow"></div>
+              <div class="digit-window">
+                <span class="digit" id="minutes">00</span>
+              </div>
+              <span class="unit" id="minutes-unit">Minutes</span>
+            </div>
+
+            <span class="separator" aria-hidden="true">:</span>
+
+            <div class="time-card">
+              <div class="card-glow"></div>
+              <div class="digit-window">
+                <span class="digit" id="seconds">00</span>
+              </div>
+              <span class="unit" id="seconds-unit">Seconds</span>
+            </div>
+          </div>
+
+          <!-- Annual journey progress bar -->
+          <div class="progress-section" id="progress-section">
+            <div class="progress-meta">
+              <span id="progress-start-label">Jan 29, 2026</span>
+              <span class="progress-percent" id="progress-percent"
+                >0% of the wait complete</span
+              >
+              <span id="progress-end-label">Jan 29, 2027</span>
+            </div>
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              id="progress-bar"
+            >
+              <div class="progress-fill" id="progress-fill">
+                <span class="progress-spark" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Celebration view (auto-shown on Jan 29, 2027, or via Preview) -->
+        <div class="celebration-view" id="celebration-view" hidden>
+          <div class="celebration-badge">January 29, 2027</div>
+          <div class="celebration-message" id="celebration-title">
+            Happy Wedding Day!
+          </div>
+          <p class="celebration-sub" id="celebration-sub">
+            Today, two hearts become one and our forever begins.
+          </p>
+          <div class="celebration-actions">
+            <button
+              type="button"
+              class="secondary-btn"
+              id="preview-day1-from-celebration-btn"
+            >
+              Preview Day 1 Together
+            </button>
+            <button
+              type="button"
+              class="secondary-btn"
+              id="back-to-countdown-btn"
+            >
+              Return to Countdown
+            </button>
+          </div>
+        </div>
+
+        <!-- Quote + Visit Memories row -->
+        <div class="quote-memories-row" id="quote-memories-row">
+          <!-- Daily quote about love, marriage & soulmates (auto-updates each day) -->
+          <figure
+            class="quote-card"
+            id="quote-card"
+            aria-label="Daily quote about love and marriage"
+          >
+            <div class="quote-top">
+              <span class="quote-tag" id="quote-tag">Quote of the Day</span>
+            </div>
+            <blockquote class="quote-text" id="quote-text"></blockquote>
+            <figcaption class="quote-footer">
+              <span class="quote-author" id="quote-author"></span>
+              <span class="quote-category" id="quote-category"></span>
+            </figcaption>
+          </figure>
+
+          <!-- Small thumbnail card beside quote (shown when the current day has memories) -->
+          <button
+            type="button"
+            class="memories-teaser"
+            id="memories-btn"
+            hidden
+            aria-haspopup="dialog"
+            aria-controls="memories-overlay"
+          >
+            <span class="teaser-stack" aria-hidden="true">
+              <span class="teaser-photo teaser-photo-back"></span>
+              <span class="teaser-photo teaser-photo-front">
+                <img id="memories-thumb" src="" alt="" />
+              </span>
+            </span>
+            <span class="teaser-copy">
+              <span class="teaser-label">Visit Memories</span>
+              <span class="teaser-meta" id="memories-meta">24 Dec</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Call-to-action buttons -->
+        <div class="actions">
+          <button type="button" class="primary-btn" id="finale-btn">
+            <span class="btn-shimmer" aria-hidden="true"></span>
+            <svg
+              viewBox="0 0 24 24"
+              width="17"
+              height="17"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"
+              ></path>
+            </svg>
+            <span>Launch Fireworks</span>
+          </button>
+
+          <!--
         <button type="button" class="secondary-btn" id="preview-btn">
           Preview Wedding Day
         </button>
@@ -229,63 +337,69 @@
         <button type="button" class="secondary-btn" id="preview-day1-btn">
           Preview Day 1
         </button>
-        -->
-      </div>
-    </section>
-  </main>
+        --></div>
+      </section>
+    </main>
 
-  <!-- Subtle bottom hint -->
-  <footer class="bottom-bar">
-    <p class="hint">
-      Click or tap anywhere in the sky to launch a firework &middot;
-      <kbd>Space</kbd> for a volley
-    </p>
-    <p class="milestone-chip" id="milestone-chip"></p>
-  </footer>
-
-  <!-- Customize modal -->
-  <dialog class="modal" id="customize-modal" aria-labelledby="modal-title">
-    <form method="dialog" class="modal-card" id="customize-form">
-      <div class="modal-header">
-        <h2 id="modal-title">Personalize Wedding Page</h2>
-        <button type="button" class="modal-close" id="modal-close-btn" aria-label="Close">
-          &times;
-        </button>
-      </div>
-
-      <p class="modal-desc">
-        Add your names or customize the messages. Changes save in your browser, or copy a shareable link to send to guests.
+    <!-- Subtle bottom hint -->
+    <footer class="bottom-bar">
+      <p class="hint">
+        Click or tap anywhere in the sky to launch a firework &middot;
+        <kbd>Space</kbd> for a volley
       </p>
+      <p class="milestone-chip" id="milestone-chip"></p>
+    </footer>
 
-      <label class="field">
-        <span>Headline</span>
-        <input type="text" id="input-title" maxlength="48" placeholder="Our Wedding Day" />
-      </label>
-
-      <label class="field">
-        <span>Subtitle / Note</span>
-        <input type="text" id="input-note" maxlength="90" placeholder="Two hearts, one promise, and a lifetime of magic ahead." />
-      </label>
-
-      <label class="field">
-        <span>Wedding Day Message (Jan 29, 2027)</span>
-        <input type="text" id="input-celebration" maxlength="60" placeholder="Happy Wedding Day!" />
-      </label>
-
-      <label class="field">
-        <span>Wedding Date (default: 2027-01-29)</span>
-        <input type="date" id="input-date" />
-      </label>
-
-      <div class="modal-actions">
-        <button type="button" class="ghost-btn" id="reset-btn">Reset</button>
-        <button type="button" class="secondary-btn" id="share-link-btn">Copy Share Link</button>
-        <button type="submit" class="primary-btn">Save</button>
+    <!-- Blurred Memories Overlay (fanned printed photographs) -->
+    <div
+      class="memories-overlay"
+      id="memories-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="memories-overlay-title"
+      hidden
+    >
+      <div class="memories-topbar">
+        <button
+          type="button"
+          class="secondary-btn memories-back-btn"
+          id="memories-back-btn"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Back to Countdown</span>
+        </button>
+        <div class="memories-heading">
+          <span class="memories-eyebrow">Memories</span>
+          <h2 class="memories-title" id="memories-overlay-title">24 Dec</h2>
+        </div>
+        <div class="memories-spacer" aria-hidden="true"></div>
       </div>
-      <p class="share-status" id="share-status" role="status" aria-live="polite"></p>
-    </form>
-  </dialog>
 
-  <script src="script.js"></script>
-</body>
+      <div class="memories-stage" id="memories-stage" aria-live="polite">
+        <div class="photo-fan" id="photo-fan"></div>
+      </div>
+
+      <p class="memories-quote" id="memories-quote" hidden></p>
+
+      <p class="memories-hint" id="memories-hint">
+        Click any photograph to bring it forward &middot; <kbd>Esc</kbd> to
+        return
+      </p>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
 </html>

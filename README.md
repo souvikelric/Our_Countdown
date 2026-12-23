@@ -16,11 +16,11 @@ Use **Preview Wedding Day** and **Preview Day 1** anytime to preview both future
 ## Features
 
 - **Daily Love, Marriage & Soulmate Quotes** — Shows one curated quote per day (36 total) that automatically advances to the next quote each time the day count changes.
+- **Daily Memories Gallery** — When a day has photos configured in `MEMORIES_BY_DATE` (currently `2026-12-24` with `images/24-Dec/`), a **Visit Memories** card with a mini Polaroid thumbnail appears beside the quote. Clicking it opens a blurred overlay where the white-bordered photographs fan out; click any photo to bring it forward.
 - **Interactive HTML5 Canvas Fireworks** — Chrysanthemum, willow, ring, and double bursts with sky flashes, twinkling stars, and shooting stars. Click or tap anywhere in the sky to launch a firework there.
 - **Full & Days Spotlight Views** — Toggle between the 4-card clock and a circular daily progress ring.
 - **Three Curated Sky Themes** — *Champagne* (midnight gold), *Aurora*, and *Rose*.
 - **Synthesized Firework Sound** — Optional Web Audio API launch and burst effects (muted by default, press `M` to toggle).
-- **Personalize & Share Links** — Customize the headline, note, Wedding Day message, or date override and copy a shareable URL for guests.
 - **Keyboard Shortcuts** — `Space` for a volley, `F` for a finale, `M` to toggle sound.
 - **Accessible & Responsive** — Respects `prefers-reduced-motion` and works gracefully on desktop and mobile.
 
@@ -38,10 +38,12 @@ Use **Preview Wedding Day** and **Preview Day 1** anytime to preview both future
 4. Choose branch `main` and folder `/ (root)`, then click **Save**.
 5. After about a minute, your site will be live at `https://<your-username>.github.io/<repo-name>/`.
 
-## Shareable URL Parameters
+## Optional Display Parameters
+
+You can optionally pick a default sky theme or view mode via URL parameters:
 
 ```text
-?title=Priya%20%26%20Souvik&note=Counting%20down%20to%20forever.&celebration=Happy%20Wedding%20Day!&theme=rose-twilight
+?theme=rose-twilight&view=days
 ```
 
-Supported parameters: `title`, `note`, `celebration`, `date` (`YYYY-MM-DD`), `theme` (`midnight-gold`, `aurora`, `rose-twilight`), and `view` (`full`, `days`).
+Supported parameters: `theme` (`midnight-gold`, `aurora`, `rose-twilight`) and `view` (`full`, `days`).
