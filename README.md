@@ -16,7 +16,7 @@ Use **Preview Wedding Day** and **Preview Day 1** anytime to preview both future
 ## Features
 
 - **Daily Love, Marriage & Soulmate Quotes** — Shows one curated quote per day (36 total) that automatically advances to the next quote each time the day count changes.
-- **Daily Memories Gallery** — When a day has photos configured in `MEMORIES_BY_DATE` (currently `2026-12-24` with `images/24-Dec/`), a **Visit Memories** card with a mini Polaroid thumbnail appears beside the quote. Clicking it opens a blurred overlay where the white-bordered photographs fan out; click any photo to bring it forward.
+- **Daily Memories Gallery** — When a day has photos configured in `MEMORIES_BY_DATE` (`2026-12-24` from `images/24-Dec/` and `2026-12-25` from `images/25-Dec/`), a **Visit Memories** card with a mini Polaroid thumbnail appears beside the quote. Clicking it opens a blurred overlay where the white-bordered photographs fan out; click any photo to bring it forward.
 - **Interactive HTML5 Canvas Fireworks** — Chrysanthemum, willow, ring, and double bursts with sky flashes, twinkling stars, and shooting stars. Click or tap anywhere in the sky to launch a firework there.
 - **Full & Days Spotlight Views** — Toggle between the 4-card clock and a circular daily progress ring.
 - **Three Curated Sky Themes** — *Champagne* (midnight gold), *Aurora*, and *Rose*.

@@ -6,6 +6,7 @@
      ======================================================================== */
   const STORAGE_KEY = "jan29-wedding-v2";
   const DEFAULT_WEDDING_DATE = "2027-01-29";
+  const DEFAULT_PROGRESS_START_DATE = "2026-11-14";
   const THEMES = [
     {
       id: "midnight-gold",
@@ -66,13 +67,14 @@
         },
       ],
     },
-    // Example for adding future days:
-    // "2026-12-25": {
-    //   label: "25 Dec",
-    //   photos: [
-    //     { src: "images/25-Dec/image-1.jpeg", caption: "25 Dec · Memory 1" },
-    //   ],
-    // },
+    "2026-12-25": {
+      label: "25 Dec",
+      photos: [
+        { src: "images/25-Dec/image-1.jpeg", caption: "25 Dec · Memory 1" },
+        { src: "images/25-Dec/image-2.jpeg", caption: "25 Dec · Memory 2" },
+        { src: "images/25-Dec/image-3.jpeg", caption: "25 Dec · Memory 3" },
+      ],
+    },
   };
 
   /* ========================================================================
@@ -80,6 +82,9 @@
      ======================================================================== */
   const MEMORY_QUOTES_BY_DATE = {
     "2026-12-24": ["Your eyes are so beautiful make me forget everything else"],
+    "2026-12-25": [
+      "I hope I find you in every lifetime, in every universe and in every reality",
+    ],
     // Add quotes for other days here:
     // "2026-12-25": [
     //   "Quote 1 for 25 Dec",
@@ -471,6 +476,11 @@
     return new Date(y, m - 1, d, 0, 0, 0, 0);
   }
 
+  function getProgressStartDate() {
+    const [y, m, d] = DEFAULT_PROGRESS_START_DATE.split("-").map(Number);
+    return new Date(y, m - 1, d, 0, 0, 0, 0);
+  }
+
   function getDateState(now = new Date()) {
     const target = getWeddingTargetDate();
     const startOfToday = new Date(
@@ -490,15 +500,7 @@
       return {
         phase: "wedding",
         target,
-        start: new Date(
-          target.getFullYear() - 1,
-          target.getMonth(),
-          target.getDate(),
-          0,
-          0,
-          0,
-          0,
-        ),
+        start: getProgressStartDate(),
         dayNumber: 0,
         dayDiff,
       };
@@ -515,19 +517,10 @@
     }
 
     // Countdown to the wedding day
-    const start = new Date(
-      target.getFullYear() - 1,
-      target.getMonth(),
-      target.getDate(),
-      0,
-      0,
-      0,
-      0,
-    );
     return {
       phase: "countdown",
       target,
-      start,
+      start: getProgressStartDate(),
       dayNumber: Math.abs(dayDiff),
       dayDiff,
     };
