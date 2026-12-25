@@ -75,6 +75,14 @@
         { src: "images/25-Dec/image-3.jpeg", caption: "25 Dec · Memory 3" },
       ],
     },
+    "2026-12-26": {
+      label: "26 Dec",
+      photos: [
+        { src: "images/26-Dec/image-1.jpeg", caption: "26 Dec · Memory 1" },
+        { src: "images/26-Dec/image-2.jpeg", caption: "26 Dec · Memory 2" },
+        { src: "images/26-Dec/image-3.jpeg", caption: "26 Dec · Memory 3" },
+      ],
+    },
   };
 
   /* ========================================================================
@@ -84,6 +92,9 @@
     "2026-12-24": ["Your eyes are so beautiful make me forget everything else"],
     "2026-12-25": [
       "I hope I find you in every lifetime, in every universe and in every reality",
+    ],
+    "2026-12-26": [
+      "When you are with me, I feel like I am home and I can win any battle",
     ],
     // Add quotes for other days here:
     // "2026-12-25": [
