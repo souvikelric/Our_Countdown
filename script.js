@@ -83,6 +83,14 @@
         { src: "images/26-Dec/image-3.jpeg", caption: "26 Dec · Memory 3" },
       ],
     },
+    "2026-12-27": {
+      label: "27 Dec",
+      photos: [
+        { src: "images/27-Dec/image-1.jpeg", caption: "27 Dec · Memory 1" },
+        { src: "images/27-Dec/image-2.jpeg", caption: "27 Dec · Memory 2" },
+        { src: "images/27-Dec/image-3.jpeg", caption: "27 Dec · Memory 3" },
+      ],
+    },
   };
 
   /* ========================================================================
@@ -96,11 +104,9 @@
     "2026-12-26": [
       "When you are with me, I feel like I am home and I can win any battle",
     ],
-    // Add quotes for other days here:
-    // "2026-12-25": [
-    //   "Quote 1 for 25 Dec",
-    //   "Quote 2 for 25 Dec",
-    // ],
+    "2026-12-27": [
+      "When you are smiling, I really do feel nothing else matters",
+    ],
   };
 
   /* ========================================================================
@@ -633,6 +639,8 @@
 
   function updateCountdown() {
     const now = new Date();
+    // for simulating a specific date
+    //const now = new Date("2026-12-27T12:00:00");
     const state = getDateState(now);
     const effectivePhase = previewMode === "none" ? state.phase : previewMode;
 
