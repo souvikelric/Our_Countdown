@@ -91,6 +91,14 @@
         { src: "images/27-Dec/image-3.jpeg", caption: "27 Dec · Memory 3" },
       ],
     },
+    "2026-12-28": {
+      label: "28 Dec",
+      photos: [
+        { src: "images/28-Dec/image-1.jpeg", caption: "28 Dec · Memory 1" },
+        { src: "images/28-Dec/image-2.jpeg", caption: "28 Dec · Memory 2" },
+        { src: "images/28-Dec/image-3.jpeg", caption: "28 Dec · Memory 3" },
+      ],
+    },
   };
 
   /* ========================================================================
@@ -106,6 +114,9 @@
     ],
     "2026-12-27": [
       "When you are smiling, I really do feel nothing else matters",
+    ],
+    "2026-12-28": [
+      "You are most gorgeous woman on the planet and that makes me the luckiest man on the planet",
     ],
   };
 
@@ -640,7 +651,7 @@
   function updateCountdown() {
     const now = new Date();
     // for simulating a specific date
-    //const now = new Date("2026-12-27T12:00:00");
+    //const now = new Date("2026-12-28T12:00:00");
     const state = getDateState(now);
     const effectivePhase = previewMode === "none" ? state.phase : previewMode;
 
