@@ -99,6 +99,14 @@
         { src: "images/28-Dec/image-3.jpeg", caption: "28 Dec · Memory 3" },
       ],
     },
+    "2026-12-29": {
+      label: "29 Dec",
+      photos: [
+        { src: "images/29-Dec/image-1.jpeg", caption: "29 Dec · Memory 1" },
+        { src: "images/29-Dec/image-2.jpeg", caption: "29 Dec · Memory 2" },
+        { src: "images/29-Dec/image-3.jpeg", caption: "29 Dec · Memory 3" },
+      ],
+    },
   };
 
   /* ========================================================================
@@ -118,6 +126,7 @@
     "2026-12-28": [
       "You are most gorgeous woman on the planet and that makes me the luckiest man on the planet",
     ],
+    "2026-12-29": ["You truly are my whole world"],
   };
 
   /* ========================================================================
