@@ -107,6 +107,13 @@
         { src: "images/29-Dec/image-3.jpeg", caption: "29 Dec · Memory 3" },
       ],
     },
+    "2026-12-31": {
+      label: "31 Dec",
+      photos: [
+        { src: "images/31-Dec/image-1.jpeg", caption: "31 Dec · Memory 1" },
+        { src: "images/31-Dec/image-2.jpeg", caption: "31 Dec · Memory 2" },
+      ],
+    },
   };
 
   /* ========================================================================
@@ -127,6 +134,9 @@
       "You are most gorgeous woman on the planet and that makes me the luckiest man on the planet",
     ],
     "2026-12-29": ["You truly are my whole world"],
+    "2026-12-31": [
+      "You keep me alive, You make me feel alive, I want to live to see the world with you",
+    ],
   };
 
   /* ========================================================================
